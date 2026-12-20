@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#245b6b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Custo da Saca">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>CONTROLE DE CARGA E CUSTOS</title>
+
+  <style>
+    :root {
+      --fundo: #f0f3f8;
+      --cartao: #ffffff;
+      --texto: #233447;
+      --suave: #718096;
+      --azul: #245b6b;
+      --borda: #e5eaf0;
+      --amarelo-fundo: #fff2b8;
+      --amarelo-borda: #e2bd43;
+      --amarelo-texto: #765300;
+      --verde-fundo: #e3f4e7;
+      --verde-borda: #8bc69a;
+      --verde-texto: #21723c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 14px 36px;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+      text-transform: uppercase;
+    }
+
+    .pagina {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(21px, 4vw, 29px);
+      line-height: 1.2;
+    }
+
+    .subtitulo {
+      margin: 0 0 18px;
+      color: var(--suave);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .cartao {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 17px 19px;
+      overflow: hidden;
+      background: var(--cartao);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(33, 51, 70, 0.05);
+    }
+
+    .cartao h2 {
+      margin: 0 0 12px;
+      color: var(--azul);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .grade-entradas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .campo {
+      min-width: 0;
+    }
+
+    .campo label {
+      display: block;
+      margin-bottom: 5px;
+      color: #46566a;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .campo input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 9px 10px;
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--texto);
+      font-family: inherit;
+      font-size: 16px;
+      text-transform: none;
+    }
+
+    .campo input:focus {
+      outline: 2px solid rgba(36, 91, 107, 0.18);
+      border-color: var(--azul);
+    }
+
+    .linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .linha .nome {
+      min-width: 0;
+      color: #3d4c5c;
+    }
+
+    .linha .valor {
+      flex: 0 0 auto;
+      max-width: 48%;
+      overflow-wrap: anywhere;
+      color: #172a3d;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .divisor {
+      height: 1px;
+      margin: 10px 0;
+      background: var(--borda);
+    }
+
+    .linha.ganho {
+      margin: 10px -9px;
+      padding: 13px 9px;
+      border: 2px solid var(--amarelo-borda);
+      border-radius: 8px;
+      background: var(--amarelo-fundo);
+      box-shadow: 0 2px 7px rgba(183, 121, 31, 0.13);
+    }
+
+    .linha.ganho .nome,
+    .linha.ganho .valor {
+      color: var(--amarelo-texto);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .linha.lucro {
+      margin: 6px -9px 0;
+      padding: 13px 9px;
+      border: 2px solid var(--verde-borda);
+      border-radius: 8px;
+      background: var(--verde-fundo);
+    }
+
+    .linha.lucro .nome,
+    .linha.lucro .valor {
+      color: var(--verde-texto);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .acoes {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--azul);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: #194653;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(36, 91, 107, 0.3);
+      outline-offset: 3px;
+    }
+
+    .observacao {
+      margin: 10px 0 0;
+      color: var(--suave);
+      font-size: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 17px 11px 26px;
+      }
+
+      .cartao {
+        margin-bottom: 12px;
+        padding: 15px;
+        border-radius: 10px;
+      }
+
+      .grade-entradas {
+        grid-template-columns: 1fr;
+        gap: 11px;
+      }
+
+      .campo label {
+        font-size: 12px;
+      }
+
+      .campo input {
+        min-height: 44px;
+      }
+
+      .linha {
+        align-items: flex-start;
+        gap: 9px;
+        padding: 7px 0;
+        font-size: 11px;
+      }
+
+      .linha .nome {
+        flex: 1 1 auto;
+        overflow-wrap: anywhere;
+      }
+
+      .linha .valor {
+        max-width: 46%;
+        font-size: 11px;
+      }
+
+      .linha.ganho .nome,
+      .linha.ganho .valor,
+      .linha.lucro .nome,
+      .linha.lucro .valor {
+        font-size: 13px;
+      }
+
+      .acoes button {
+        width: 100%;
+        padding: 13px 12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      body {
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .cartao {
+        padding: 12px;
+      }
+
+      .linha {
+        gap: 7px;
+        font-size: 10px;
+      }
+
+      .linha .valor {
+        max-width: 44%;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="pagina">
+    <h1>CONTROLE DE CARGA E CUSTOS</h1>
+    <p class="subtitulo">RESUMO DOS VALORES INFORMADOS</p>
+
+    <!-- CARTÃO 1: INFORMAÇÕES DA CARGA -->
+    <section class="cartao" id="cartaoCarga">
+      <h2>INFORMAÇÕES DA CARGA</h2>
+
+      <div class="grade-entradas">
+        <div class="campo">
+          <label for="pesoCarga">PESO DA CARGA (KG)</label>
+          <input id="pesoCarga" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O PESO">
+        </div>
+
+        <div class="campo">
+          <label for="valorSaca">VALOR DA SACA DE 60 KG (R$)</label>
+          <input id="valorSaca" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+      </div>
+
+      <div class="linha">
+        <span class="nome">VALOR POR KG</span>
+        <span class="valor" id="rValorKg">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">QUANTIDADE DE SACAS DE 60 KG</span>
+        <span class="valor" id="rSacas60">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">VALOR TOTAL DA CARGA</span>
+        <span class="valor" id="rTotalCarga">—</span>
+      </div>
+    </section>
+
+    <!-- CARTÃO 2: CUSTOS E GANHO POR SACA -->
+    <section class="cartao" id="cartaoCustos">
+      <h2>CUSTO POR SACA DE MASSA DE 40 KG</h2>
+
+      <div class="linha">
+        <span class="nome">CUSTO DA SACA DE 40 KG (MILHO)</span>
+        <span class="valor" id="rCustoMilho">—</span>
+      </div>
+
+      <div class="grade-entradas">
+        <div class="campo">
+          <label for="sacaria">VALOR DA SACARIA POR UNIDADE (R$)</label>
+          <input id="sacaria" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+
+        <div class="campo">
+          <label for="maoObra">MÃO DE OBRA (R$)</label>
+          <input id="maoObra" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+
+        <div class="campo">
+          <label for="aluguel">ALUGUEL (R$)</label>
+          <input id="aluguel" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+
+        <div class="campo">
+          <label for="energia">ENERGIA (R$)</label>
+          <input id="energia" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+
+        <div class="campo">
+          <label for="cagece">CAGECE (R$)</label>
+          <input id="cagece" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+
+        <div class="campo">
+          <label for="ganhoPorSaca">GANHO POR SACA DE 40 KG (R$)</label>
+          <input id="ganhoPorSaca" type="text" inputmode="decimal" autocomplete="off" placeholder="INFORME O VALOR">
+        </div>
+      </div>
+
+      <div class="linha">
+        <span class="nome">VALOR DA SACARIA POR UNIDADE</span>
+        <span class="valor" id="rSacaria">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">MÃO DE OBRA</span>
+        <span class="valor" id="rMaoObra">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">ALUGUEL</span>
+        <span class="valor" id="rAluguel">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">ENERGIA</span>
+        <span class="valor" id="rEnergia">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">CAGECE</span>
+        <span class="valor" id="rCagece">—</span>
+      </div>
+
+      <div class="divisor"></div>
+
+      <div class="linha">
+        <span class="nome">CUSTO FINAL DA MASSA</span>
+        <span class="valor" id="rCustoFinal">—</span>
+      </div>
+
+      <div class="linha ganho">
+        <span class="nome">GANHO POR SACA</span>
+        <span class="valor" id="rGanhoPorSaca">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">VENDA FINAL POR SACA</span>
+        <span class="valor" id="rVendaFinal">—</span>
+      </div>
+    </section>
+
+    <!-- CARTÃO 3: RETORNO FINAL -->
+    <section class="cartao" id="cartaoRetorno">
+      <h2>RETORNO FINAL</h2>
+
+      <div class="linha">
+        <span class="nome">VALOR DA CARGA</span>
+        <span class="valor" id="rRetornoCarga">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">QTDE SACAS 40 KG</span>
+        <span class="valor" id="rSacas40">—</span>
+      </div>
+
+      <div class="linha">
+        <span class="nome">GANHO TOTAL DA CARGA</span>
+        <span class="valor" id="rGanhoTotal">—</span>
+      </div>
+
+      <div class="linha lucro">
+        <span class="nome">LUCRO</span>
+        <span class="valor" id="rLucro">—</span>
+      </div>
+    </section>
+
+    <div class="acoes">
+      <button type="button" id="botaoPng">SALVAR RESUMO COMO PNG</button>
+    </div>
+
+    <p class="observacao">
+      FUNCIONA OFFLINE. CAMPOS NÃO PREENCHIDOS SÃO CONSIDERADOS ZERO.
+    </p>
+  </main>
+
+  <script>
+    const idsEntrada = [
+      "pesoCarga",
+      "valorSaca",
+      "sacaria",
+      "maoObra",
+      "aluguel",
+      "energia",
+      "cagece",
+      "ganhoPorSaca"
+    ];
+
+    function lerValor(id) {
+      const texto = document.getElementById(id).value.trim();
+
+      if (texto === "") {
+        return 0;
+      }
+
+      // ACEITA FORMATOS COMO 1234,56 OU 1.234,56
+      const normalizado = texto
+        .replace(/\s/g, "")
+        .replace(/\./g, "")
+        .replace(",", ".");
+
+      const valor = Number(normalizado);
+      return Number.isFinite(valor) ? valor : 0;
+    }
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatarNumero(valor) {
+      return valor.toLocaleString("pt-BR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function mostrar(id, texto) {
+      document.getElementById(id).textContent = texto;
+    }
+
+    function calcular() {
+      const peso = lerValor("pesoCarga");
+      const valorSaca = lerValor("valorSaca");
+      const sacaria = lerValor("sacaria");
+      const maoObra = lerValor("maoObra");
+      const aluguel = lerValor("aluguel");
+      const energia = lerValor("energia");
+      const cagece = lerValor("cagece");
+      const ganhoPorSaca = lerValor("ganhoPorSaca");
+
+      const valorKg = valorSaca / 60;
+      const quantidadeSacas60 = peso / 60;
+      const valorTotalCarga = quantidadeSacas60 * valorSaca;
+      const custoSaca40 = valorKg * 40;
+
+      const custoFinalMassa =
+        custoSaca40 +
+        sacaria +
+        maoObra +
+        aluguel +
+        energia +
+        cagece;
+
+      const vendaFinalSaca = custoFinalMassa + ganhoPorSaca;
+      const quantidadeSacas40 = peso / 40;
+      const ganhoTotalCarga = quantidadeSacas40 * ganhoPorSaca;
+      const lucro = quantidadeSacas40 * ganhoPorSaca;
+
+      mostrar("rValorKg", formatarMoeda(valorKg));
+      mostrar("rSacas60", formatarNumero(quantidadeSacas60));
+      mostrar("rTotalCarga", formatarMoeda(valorTotalCarga));
+
+      mostrar("rCustoMilho", formatarMoeda(custoSaca40));
+      mostrar("rSacaria", formatarMoeda(sacaria));
+      mostrar("rMaoObra", formatarMoeda(maoObra));
+      mostrar("rAluguel", formatarMoeda(aluguel));
+      mostrar("rEnergia", formatarMoeda(energia));
+      mostrar("rCagece", formatarMoeda(cagece));
+      mostrar("rCustoFinal", formatarMoeda(custoFinalMassa));
+      mostrar("rGanhoPorSaca", formatarMoeda(ganhoPorSaca));
+      mostrar("rVendaFinal", formatarMoeda(vendaFinalSaca));
+
+      mostrar("rRetornoCarga", formatarMoeda(valorTotalCarga));
+      mostrar("rSacas40", formatarNumero(quantidadeSacas40));
+      mostrar("rGanhoTotal", formatarMoeda(ganhoTotalCarga));
+      mostrar("rLucro", formatarMoeda(lucro));
+    }
+
+    const chaveArmazenamento = "controle-carga-custos-v1";
+
+    function restaurarEntradas() {
+      try {
+        const salvos = JSON.parse(localStorage.getItem(chaveArmazenamento) || "{}");
+        idsEntrada.forEach(id => {
+          if (typeof salvos[id] === "string") {
+            document.getElementById(id).value = salvos[id];
+          }
+        });
+      } catch (_) {}
+    }
+
+    function guardarEntradas() {
+      const valores = {};
+      idsEntrada.forEach(id => valores[id] = document.getElementById(id).value);
+      try { localStorage.setItem(chaveArmazenamento, JSON.stringify(valores)); } catch (_) {}
+    }
+
+    idsEntrada.forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        guardarEntradas();
+        calcular();
+      });
+    });
+
+    function salvarComoPng() {
+      const secoes = [
+        {
+          titulo: "INFORMAÇÕES DA CARGA",
+          linhas: [
+            ["PESO DA CARGA (KG)", formatarNumero(lerValor("pesoCarga"))],
+            ["VALOR DA SACA DE 60 KG", formatarMoeda(lerValor("valorSaca"))],
+            ["VALOR POR KG", document.getElementById("rValorKg").textContent],
+            ["QUANTIDADE DE SACAS DE 60 KG", document.getElementById("rSacas60").textContent],
+            ["VALOR TOTAL DA CARGA", document.getElementById("rTotalCarga").textContent]
+          ]
+        },
+        {
+          titulo: "CUSTO POR SACA DE MASSA DE 40 KG",
+          linhas: [
+            ["CUSTO DA SACA DE 40 KG (MILHO)", document.getElementById("rCustoMilho").textContent],
+            ["VALOR DA SACARIA POR UNIDADE", document.getElementById("rSacaria").textContent],
+            ["MÃO DE OBRA", document.getElementById("rMaoObra").textContent],
+            ["ALUGUEL", document.getElementById("rAluguel").textContent],
+            ["ENERGIA", document.getElementById("rEnergia").textContent],
+            ["CAGECE", document.getElementById("rCagece").textContent],
+            ["CUSTO FINAL DA MASSA", document.getElementById("rCustoFinal").textContent],
+            ["GANHO POR SACA", document.getElementById("rGanhoPorSaca").textContent],
+            ["VENDA FINAL POR SACA", document.getElementById("rVendaFinal").textContent]
+          ]
+        },
+        {
+          titulo: "RETORNO FINAL",
+          linhas: [
+            ["VALOR DA CARGA", document.getElementById("rRetornoCarga").textContent],
+            ["QTDE SACAS 40 KG", document.getElementById("rSacas40").textContent],
+            ["GANHO TOTAL DA CARGA", document.getElementById("rGanhoTotal").textContent],
+            ["LUCRO", document.getElementById("rLucro").textContent]
+          ]
+        }
+      ];
+
+      const largura = 900;
+      const margem = 42;
+      const alturaLinha = 34;
+      const alturaTitulo = 42;
+      const espacoEntreCartoes = 18;
+
+      const totalLinhas = secoes.reduce(
+        (total, secao) => total + secao.linhas.length,
+        0
+      );
+
+      const altura =
+        100 +
+        totalLinhas * alturaLinha +
+        secoes.length * alturaTitulo +
+        secoes.length * espacoEntreCartoes;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = largura;
+      canvas.height = altura;
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f0f3f8";
+      ctx.fillRect(0, 0, largura, altura);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#233447";
+      ctx.font = "bold 25px Arial";
+      ctx.fillText("CONTROLE DE CARGA E CUSTOS", margem, 42);
+
+      ctx.fillStyle = "#718096";
+      ctx.font = "12px Arial";
+      ctx.fillText("RESUMO DOS VALORES INFORMADOS", margem, 63);
+
+      let y = 82;
+
+      for (const secao of secoes) {
+        const alturaCartao = alturaTitulo + secao.linhas.length * alturaLinha;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(
+          margem,
+          y,
+          largura - margem * 2,
+          alturaCartao,
+          10
+        );
+        ctx.fill();
+
+        y += 26;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#245b6b";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText(secao.titulo, margem + 18, y);
+        y += 18;
+
+        for (const [rotulo, valor] of secao.linhas) {
+          const isGanho = rotulo === "GANHO POR SACA";
+          const isLucro = rotulo === "LUCRO";
+
+          if (isGanho) {
+            ctx.fillStyle = "#fff2b8";
+            ctx.strokeStyle = "#e2bd43";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(
+              margem + 10,
+              y - 22,
+              largura - margem * 2 - 20,
+              30,
+              6
+            );
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.textAlign = "left";
+          ctx.font = (isGanho || isLucro ? "bold " : "") + "12px Arial";
+          ctx.fillStyle = isGanho
+            ? "#765300"
+            : isLucro
+              ? "#21723c"
+              : "#3d4c5c";
+          ctx.fillText(rotulo, margem + 18, y);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = isGanho
+            ? "#765300"
+            : isLucro
+              ? "#21723c"
+              : "#172a3d";
+          ctx.fillText(valor, largura - margem - 18, y);
+
+          y += alturaLinha;
+        }
+
+        y += espacoEntreCartoes;
+      }
+
+      const link = document.createElement("a");
+      link.download = "resumo-controle-carga.png";
+      canvas.toBlob(async blob => {
+        if (!blob) return;
+        const arquivo = new File([blob], "resumo-controle-carga.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+          try {
+            await navigator.share({ files: [arquivo], title: "Resumo do controle de carga" });
+            return;
+          } catch (erro) {
+            if (erro.name === "AbortError") return;
+          }
+        }
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }, "image/png");
+    }
+
+    document
+      .getElementById("botaoPng")
+      .addEventListener("click", salvarComoPng);
+
+    restaurarEntradas();
+    calcular();
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
